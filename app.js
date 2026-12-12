@@ -70,6 +70,9 @@ function notFound(){
 
 /* ---------- Pages ---------- */
 
+function searchMarkup(){
+  return `<div class="search home-search"><input id="q" type="search" value="${esc(query)}" placeholder="Rechercher un album, un single ou un artiste" aria-label="Rechercher dans la boutique" autocomplete="off"></div>`;
+}
 function pageHome(){
   const albums = CATALOG.filter(p => p.type === 'album');
   const singles = CATALOG.filter(p => p.type === 'single');
@@ -93,6 +96,7 @@ function pageHome(){
         <button class="carousel-dot" type="button" data-slide="2" aria-label="Espace publicitaire 3" aria-pressed="false"></button>
       </div>
     </section>
+    ${searchMarkup()}
     <section class="section">
       <div class="head"><h2>Albums</h2><a class="link" href="#boutique">Voir tout</a></div>
       <div class="shelf">${albums.map(card).join('')}</div>
@@ -121,6 +125,7 @@ function pageShop(){
       <h1>Boutique</h1>
       <p class="lead">Albums et singles. Touchez un titre pour voir son contenu.</p>
     </section>
+    ${searchMarkup()}
     <div class="filters" role="group" aria-label="Filtrer">${f}</div>
     <div id="grid">${gridHTML()}</div>
     <div class="notice">Catalogue de démonstration : artistes, pochettes et titres sont fictifs.</div>`;
@@ -312,14 +317,12 @@ document.addEventListener('click', async e => {
 });
 
 $('#searchBtn').addEventListener('click', () => {
-  const bar = $('#searchBar');
-  const open = bar.hidden;
-  bar.hidden = !open;
-  $('#searchBtn').setAttribute('aria-expanded', String(open));
-  if (open){ $('#q').focus(); if (currentRoute().name !== 'boutique') location.hash = '#boutique'; }
-  else { query = ''; $('#q').value = ''; if (currentRoute().name === 'boutique') render(); }
+  const field = $('#q');
+  if (field) { field.focus(); return; }
+  location.hash = '#boutique';
 });
-$('#q').addEventListener('input', e => {
+document.addEventListener('input', e => {
+  if (e.target.id !== 'q') return;
   query = e.target.value.trim().toLowerCase();
   if (currentRoute().name !== 'boutique'){ location.hash = '#boutique'; return; }
   $('#grid').innerHTML = gridHTML();
