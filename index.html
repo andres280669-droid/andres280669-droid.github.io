@@ -54,6 +54,22 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+window.addEventListener('error', function(e) {
+  var app = document.getElementById('app');
+  if (!app) return;
+  var detail = e.message || (e.target && e.target.src ? 'Impossible de charger ' + e.target.src : 'Erreur JavaScript');
+  app.innerHTML = '<section style="margin:32px auto;padding:22px;max-width:520px;background:#171717;border:1px solid #a34a25;border-radius:16px;color:#fff"><h2 style="color:#ff8a3d">Erreur de démarrage</h2><p>Une erreur empêche le contenu de s’afficher.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;color:#ffd2b8;font-size:12px"></pre><p>Envoyez une capture de cet écran au support.</p></section>';
+  app.querySelector('pre').textContent = detail + (e.filename ? '\\n' + e.filename + ':' + e.lineno : '');
+});
+window.addEventListener('unhandledrejection', function(e) {
+  var app = document.getElementById('app');
+  if (!app) return;
+  var reason = e.reason && (e.reason.message || String(e.reason)) || 'Erreur asynchrone inconnue';
+  app.innerHTML = '<section style="margin:32px auto;padding:22px;max-width:520px;background:#171717;border:1px solid #a34a25;border-radius:16px;color:#fff"><h2 style="color:#ff8a3d">Erreur de chargement</h2><pre style="white-space:pre-wrap;overflow-wrap:anywhere;color:#ffd2b8;font-size:12px"></pre></section>';
+  app.querySelector('pre').textContent = reason;
+});
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
 <script src="./app.js" defer></script>
