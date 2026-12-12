@@ -195,8 +195,35 @@ function pagePlayer(id){
   const p = pid(id);
   if (!p) return notFound();
   if (!isOwned(p.id)) return `<div class="empty"><div class="ico">🔒</div><h2>Réservé aux acheteurs</h2><p>Achetez ce contenu pour le retrouver dans votre bibliothèque.</p><a class="btn btn-primary" href="#produit/${p.id}">Voir la fiche</a></div>`;
-  return `<section class="empty"><div class="ico">♫</div><h2>${esc(p.title)}</h2><p>Votre achat est associé à votre compte. Le lecteur sera activé dès que les fichiers audio sécurisés auront été ajoutés par l’administration.</p><a class="btn btn-ghost" href="#bibliotheque">Retour à la bibliothèque</a></section>`;
+  return `<section class="page-top"><span class="kicker">Votre bibliothèque</span><h1>${esc(p.title)}</h1><p class="lead">${esc(p.artist)} · Écoute réservée à votre compte</p></section><section class="player-panel" id="playerContent" data-product-id="${esc(p.id)}"><div class="player-loading"><span class="ico">♫</span><p>Préparation de votre écoute sécurisée…</p></div></section><p class="notice">Les liens audio sont temporaires et réservés aux acheteurs connectés.</p><a class="btn btn-ghost" href="#bibliotheque">← Retour à la bibliothèque</a>`;
 }
+
+async function loadPlayerTracks(productId){
+  const host=$('#playerContent');
+  if(!host || host.dataset.productId!==String(productId) || !DPC || !window.DPC_USER)return;
+  const uid=window.DPC_USER.id;
+  const owned=await DPC.from('purchases').select('product_id').eq('user_id',uid).eq('product_id',productId).maybeSingle();
+  if(owned.error || !owned.data){host.innerHTML='<div class="empty"><h2>Achat non vérifié</h2><p>Reconnectez-vous pour vérifier votre bibliothèque.</p></div>';return;}
+  const result=await DPC.from('tracks').select('id,title,track_number,audio_path').eq('product_id',productId).order('track_number',{ascending:true});
+  if(result.error){host.innerHTML='<div class="empty"><h2>Lecture indisponible</h2><p>Impossible de charger les pistes audio. Réessayez dans un instant.</p></div>';return;}
+  const tracks=result.data||[];
+  if(!tracks.length){host.innerHTML='<div class="empty"><h2>Aucun fichier audio</h2><p>Ce titre ne contient pas encore de piste publiée.</p></div>';return;}
+  const secured=[];
+  for(const track of tracks){
+    if(!track.audio_path)continue;
+    const [play,download]=await Promise.all([
+      DPC.storage.from('dpc-audio').createSignedUrl(track.audio_path,3600),
+      DPC.storage.from('dpc-audio').createSignedUrl(track.audio_path,3600,{download:(track.title||pTitle(productId))+'.mp3'})
+    ]);
+    if(play.error || download.error){console.warn('Audio sécurisé:',play.error||download.error);continue;}
+    secured.push({...track,playUrl:play.data.signedUrl,downloadUrl:download.data.signedUrl});
+  }
+  if(!secured.length){host.innerHTML='<div class="empty"><h2>Fichier audio inaccessible</h2><p>Le stockage sécurisé a refusé la lecture. Contactez l’administration.</p></div>';return;}
+  host.innerHTML='<div class="player-art">'+cover(pid(productId))+'</div><div class="player-main"><div class="player-track-title" id="playerTrackTitle">'+esc(secured[0].title||'Piste 1')+'</div><audio id="dpcAudio" controls preload="metadata" playsinline src="'+esc(secured[0].playUrl)+'"></audio><div class="player-actions"><a class="btn btn-primary" id="playerDownload" href="'+esc(secured[0].downloadUrl)+'" rel="noopener">Télécharger ce titre</a></div><div class="player-track-list">'+secured.map((t,i)=>'<button type="button" class="player-track '+(i===0?'active':'')+'" data-player-track="'+i+'"><span class="player-track-number">'+String(i+1).padStart(2,'0')+'</span><span>'+esc(t.title||('Piste '+(i+1)))+'</span><span>▶</span></button>').join('')+'</div></div>';
+  host.dataset.ready='1';
+  host._tracks=secured;
+}
+function pTitle(productId){return pid(productId)?.title||'Audio';}
 
 function pageCart(){
   const items = state.cart.map(pid).filter(Boolean);
@@ -269,7 +296,7 @@ function render(){
   updateCartBadge();
   window.scrollTo({top:0, behavior:'auto'});
   $('#app').focus({preventScroll:true});
-  if(name==='produit' && DPC) loadProductReviews(id);
+  if(name==='produit' && DPC) loadProductReviews(id);\n  if(name==='lecteur' && DPC && window.DPC_USER) loadPlayerTracks(id);
 }
 
 function updateCartBadge(){
@@ -313,7 +340,7 @@ function tick(){
 /* ---------- Événements ---------- */
 
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-favorite],[data-filter],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track]');
+  const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-favorite],[data-filter],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track]');
   if (!t) return;
   if (t.dataset.add !== undefined) return addToCart(t.dataset.add);
   if (t.dataset.remove !== undefined){ state.cart = state.cart.filter(id => String(id) !== String(t.dataset.remove)); persist(); return render(); }
@@ -328,7 +355,7 @@ document.addEventListener('click', async e => {
     persist(); toast(state.offline.includes(id) ? 'Disponible hors ligne.' : 'Retiré du hors ligne.');
     return render();
   }
-  if (t.dataset.toggle !== undefined) return togglePlay();
+  if (t.dataset.playerTrack !== undefined){const host=$('#playerContent'),tracks=host?host._tracks:null,index=Number(t.dataset.playerTrack),track=tracks?.[index],audio=$('#dpcAudio');if(!track||!audio)return;audio.pause();audio.src=track.playUrl;audio.load();$('#playerTrackTitle').textContent=track.title||('Piste '+(index+1));$('#playerDownload').href=track.downloadUrl;document.querySelectorAll('[data-player-track]').forEach((b,i)=>b.classList.toggle('active',i===index));audio.play().catch(()=>toast('Touchez Lecture pour démarrer le titre.'));return;}\n   if (t.dataset.toggle !== undefined) return togglePlay();
   if (t.dataset.prev !== undefined || t.dataset.next !== undefined){
     const p = pid(currentRoute().id); const n = p ? p.tracks : 1;
     trackIdx = (trackIdx + (t.dataset.next !== undefined ? 1 : n - 1)) % n;
