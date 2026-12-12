@@ -306,9 +306,9 @@ img,video{display:block;max-width:100%}
 .social-btn:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 
 
-/* Recherche sous la bannière et grille à colonnes stables */
+/* Grille responsive : 2 colonnes sur téléphone, 3 sur tablette, 4 sur grand écran */
 .home-search{padding:12px 0 0;margin:0}
 .home-search input{display:block;width:100%;min-width:0}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
-@media(min-width:960px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}}
+@media(min-width:768px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+@media(min-width:1200px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}}
