@@ -312,3 +312,25 @@ img,video{display:block;max-width:100%}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(min-width:768px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
 @media(min-width:1200px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}}
+
+
+/* Notes et commentaires des auditeurs */
+.product-social-proof{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 16px;color:#d7d7d7;font-size:13px}
+.reviews-section{margin:28px 0 40px;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:16px;min-width:0}
+.reviews-section .head{align-items:center}
+.reviews-list{display:grid;gap:12px}
+.review-item{padding:14px;border:1px solid var(--line);border-radius:12px;background:#101010;min-width:0}
+.review-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.review-stars{color:#ffb12b;letter-spacing:2px}
+.review-item p{margin:9px 0;color:#e5e5e5;line-height:1.55;overflow-wrap:anywhere}
+.review-item small{color:var(--muted)}
+.review-form{display:grid;gap:10px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.review-form h3{margin:0 0 4px}
+.review-form label{font-size:13px;color:var(--muted)}
+.review-form textarea{width:100%;min-height:100px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#090909;color:#fff;font:inherit;resize:vertical}
+.rating-picker{display:flex;gap:6px}
+.rating-picker label{cursor:pointer}
+.rating-picker input{position:absolute;opacity:0;pointer-events:none}
+.rating-picker span{font-size:30px;color:#666}
+.rating-picker input:checked+span,.rating-picker label:has(input:checked) span{color:#ffb12b}
+.rating-picker label:focus-within span{outline:2px solid var(--orange);outline-offset:3px}
