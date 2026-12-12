@@ -74,20 +74,23 @@ function pageHome(){
   const albums = CATALOG.filter(p => p.type === 'album');
   const singles = CATALOG.filter(p => p.type === 'single');
   return `
-    <section class="home-carousel" aria-label="À la une">
-      <a class="hero-slide active" href="#boutique" aria-label="Découvrir la boutique">
-        <img src="./assets/hero-worship.jpg" alt="Scène de louange devant une croix au coucher du soleil" width="1280" height="768" fetchpriority="high">
-      </a>
-      <a class="hero-slide" href="#boutique" aria-label="Écouter les chants de louange">
-        <img src="./assets/cover-louange.jpg" alt="Musique de louange chrétienne" width="1280" height="768" loading="lazy">
-      </a>
-      <a class="hero-slide" href="#boutique" aria-label="Découvrir les albums chrétiens">
-        <img src="./assets/cover-fidele.jpg" alt="Album de musique chrétienne" width="1280" height="768" loading="lazy">
-      </a>
-      <div class="carousel-dots" role="group" aria-label="Choisir une image">
-        <button class="carousel-dot active" type="button" data-slide="0" aria-label="Image 1" aria-pressed="true"></button>
-        <button class="carousel-dot" type="button" data-slide="1" aria-label="Image 2" aria-pressed="false"></button>
-        <button class="carousel-dot" type="button" data-slide="2" aria-label="Image 3" aria-pressed="false"></button>
+    <section class="home-carousel" aria-label="Espaces publicitaires partenaires">
+      <div class="hero-slide active" aria-label="Espace publicitaire partenaire 1">
+        <img src="./assets/hero-worship.jpg" alt="Visuel de fond pour publicité partenaire" width="1280" height="400" fetchpriority="high">
+        <div class="ad-overlay"><span class="ad-kicker">Espace partenaire 01</span><strong>Votre publicité ici</strong><small>Présentez votre marque à notre communauté</small></div>
+      </div>
+      <div class="hero-slide" aria-label="Espace publicitaire partenaire 2">
+        <img src="./assets/cover-louange.jpg" alt="Visuel de fond pour publicité partenaire" width="1280" height="400" loading="lazy">
+        <div class="ad-overlay"><span class="ad-kicker">Espace partenaire 02</span><strong>Devenez partenaire</strong><small>Faites connaître vos produits et événements</small></div>
+      </div>
+      <div class="hero-slide" aria-label="Espace publicitaire partenaire 3">
+        <img src="./assets/cover-fidele.jpg" alt="Visuel de fond pour publicité partenaire" width="1280" height="400" loading="lazy">
+        <div class="ad-overlay"><span class="ad-kicker">Espace partenaire 03</span><strong>Réservez votre bannière</strong><small>Votre campagne peut apparaître ici</small></div>
+      </div>
+      <div class="carousel-dots" role="group" aria-label="Choisir un espace publicitaire">
+        <button class="carousel-dot active" type="button" data-slide="0" aria-label="Espace publicitaire 1" aria-pressed="true"></button>
+        <button class="carousel-dot" type="button" data-slide="1" aria-label="Espace publicitaire 2" aria-pressed="false"></button>
+        <button class="carousel-dot" type="button" data-slide="2" aria-label="Espace publicitaire 3" aria-pressed="false"></button>
       </div>
     </section>
     <section class="section">
@@ -99,7 +102,6 @@ function pageHome(){
       <div class="shelf">${singles.map(card).join('')}</div>
     </section>`;
 }
-
 function filteredList(){
   return CATALOG.filter(p =>
     (filter === 'all' || p.type === filter) &&
@@ -195,7 +197,9 @@ function pageCart(){
 }
 
 let authMode = 'login';
-function authFormMarkup(){ return '<div class="auth-card"><div class="auth-tabs"><button class="auth-tab '+(authMode==='login'?'active':'')+'" data-auth-mode="login" type="button">Se connecter</button><button class="auth-tab '+(authMode==='signup'?'active':'')+'" data-auth-mode="signup" type="button">Créer un compte</button></div>'+(authMode==='login'?'<form id="loginForm" class="auth-form"><label>E-mail<input name="email" type="email" required></label><label>Mot de passe<input name="password" type="password" required></label><button class="btn btn-primary btn-block" type="submit">Se connecter</button></form>':'<form id="signupForm" class="auth-form"><label>Nom<input name="full_name" required></label><label>Téléphone<input name="phone" required></label><label>E-mail<input name="email" type="email" required></label><label>Mot de passe<input name="password" type="password" minlength="8" required></label><button class="btn btn-primary btn-block" type="submit">Créer mon compte</button></form>')+'<div class="auth-divider"><span>ou continuer avec</span></div><div class="social-auth"><button class="social-btn" type="button" data-oauth="google">Google</button><button class="social-btn" type="button" data-oauth="facebook">Facebook</button></div></div>'; }
+// Les fournisseurs OAuth renvoient HTTP 400 dans Supabase tant que leurs identifiants ne sont pas configurés.
+const DPC_OAUTH_READY = {google:false,facebook:false};
+function authFormMarkup(){ return '<div class="auth-card"><div class="auth-tabs"><button class="auth-tab '+(authMode==='login'?'active':'')+'" data-auth-mode="login" type="button">Se connecter</button><button class="auth-tab '+(authMode==='signup'?'active':'')+'" data-auth-mode="signup" type="button">Créer un compte</button></div>'+(authMode==='login'?'<form id="loginForm" class="auth-form"><label>E-mail<input name="email" type="email" required></label><label>Mot de passe<input name="password" type="password" required></label><button class="btn btn-primary btn-block" type="submit">Se connecter</button></form>':'<form id="signupForm" class="auth-form"><label>Nom<input name="full_name" required></label><label>Téléphone<input name="phone" required></label><label>E-mail<input name="email" type="email" required></label><label>Mot de passe<input name="password" type="password" minlength="8" required></label><button class="btn btn-primary btn-block" type="submit">Créer mon compte</button></form>')+'<div class="auth-divider"><span>ou continuer avec</span></div><div class="social-auth"><button class="social-btn google-btn" type="button" data-oauth="google"><span class="google-mark" aria-hidden="true">G</span>Continuer avec Google</button><button class="social-btn facebook-btn" type="button" data-oauth="facebook"><span class="facebook-mark" aria-hidden="true">f</span>Continuer avec Facebook</button></div><p class="auth-note">La connexion Google et Facebook sera activée après configuration sécurisée des fournisseurs.</p></div>'; }
 function pageAccount(){
   const user=window.DPC_USER;
   if(!user) return '<section class="auth-shell"><div class="auth-intro"><span class="kicker">Bienvenue</span><h1>La musique qui nourrit votre foi.</h1><p class="lead">Connectez-vous pour retrouver vos achats.</p></div>'+authFormMarkup()+'</section>';
@@ -399,8 +403,9 @@ function setupHomeCarousel(){
 function bindDpcForms(){
   document.querySelectorAll('[data-auth-mode]').forEach(btn=>btn.addEventListener('click',()=>{authMode=btn.dataset.authMode;render();}));
   document.querySelectorAll('[data-oauth]').forEach(btn=>btn.addEventListener('click',async()=>{
-    if(!DPC) return toast('Connexion serveur indisponible.');
     const provider=btn.dataset.oauth;
+    if(!DPC_OAUTH_READY[provider]) return toast('Connexion '+(provider==='google'?'Google':'Facebook')+' pas encore activée. Utilisez votre e-mail en attendant.');
+    if(!DPC) return toast('Connexion serveur indisponible.');
     btn.disabled=true;
     const {error}=await DPC.auth.signInWithOAuth({provider,options:{redirectTo:`${location.origin}/#accueil`}});
     if(error){btn.disabled=false;toast(error.message);}
