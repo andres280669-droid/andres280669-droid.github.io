@@ -161,6 +161,7 @@ function pageDetail(id){
         <h1>${esc(p.title)}</h1>
         <div class="meta-line">${esc(p.artist)}</div>
         <div class="price-big">${money(p.price)}</div>
+        <div class="product-social-proof"><span>♫ ${Number(p.salesCount||0)} achat(s)</span><span id="reviewSummary">Chargement des avis…</span></div>
         <div class="actions">${actions}<a class="btn btn-ghost" href="#boutique">Retour</a></div>
         <p class="desc">${esc(p.desc)}</p>
       </div>
@@ -168,9 +169,28 @@ function pageDetail(id){
     <section class="tracks-section" aria-label="Contenu">
       <div class="tracks" style="margin-top:28px">${tracks}</div>
       <p class="sim-note">L’écoute est disponible après l’achat.</p>
+    </section>
+    <section class="reviews-section" id="reviewsSection" data-product-id="${esc(p.id)}">
+      <div class="head"><h2>Avis des auditeurs</h2><span class="account-count" id="reviewCount">0 avis</span></div>
+      <div id="reviewsList" class="reviews-list"><p class="lead">Chargement des commentaires…</p></div>
+      ${window.DPC_USER && isOwned(p.id) ? `<form id="reviewForm" class="review-form"><h3>Votre avis compte</h3><label>Votre note</label><div class="rating-picker" role="radiogroup" aria-label="Note de 1 à 5">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="rating" value="${n}" ${n===5?'checked':''}><span aria-hidden="true">★</span></label>`).join('')}</div><label for="reviewComment">Votre commentaire</label><textarea id="reviewComment" name="comment" rows="4" minlength="3" maxlength="1200" required placeholder="Partagez votre expérience avec les autres auditeurs…"></textarea><button class="btn btn-primary" type="submit">Publier mon avis</button></form>` : `<p class="notice">${window.DPC_USER ? 'Achetez ce titre pour pouvoir laisser une note et un commentaire.' : 'Connectez-vous et achetez ce titre pour laisser un avis.'}</p>`}
     </section>`;
 }
 
+async function loadProductReviews(productId){
+  if(!DPC) return;
+  const section=$('#reviewsSection'); if(!section || section.dataset.productId!==String(productId)) return;
+  const [rr,me]=await Promise.all([
+    DPC.from('product_reviews').select('id,user_id,rating,comment,created_at').eq('product_id',productId).order('created_at',{ascending:false}),
+    window.DPC_USER ? DPC.from('product_reviews').select('id,rating,comment').eq('product_id',productId).eq('user_id',window.DPC_USER.id).maybeSingle() : Promise.resolve({data:null})
+  ]);
+  if(rr.error){$('#reviewsList').innerHTML='<p class="notice">Les avis ne sont pas disponibles pour le moment.</p>';$('#reviewSummary').textContent='Avis indisponibles';return;}
+  const rows=rr.data||[], avg=rows.length?rows.reduce((a,x)=>a+x.rating,0)/rows.length:0;
+  $('#reviewSummary').innerHTML=rows.length?'★ '+avg.toFixed(1).replace('.',',')+'/5':'Aucune note';
+  $('#reviewCount').textContent=rows.length+' avis';
+  $('#reviewsList').innerHTML=rows.length?rows.map(x=>'<article class="review-item"><div class="review-top"><strong>Auditeur vérifié</strong><span class="review-stars" aria-label="'+x.rating+' sur 5">'+('★'.repeat(x.rating))+('☆'.repeat(5-x.rating))+'</span></div><p>'+esc(x.comment)+'</p><small>'+new Date(x.created_at).toLocaleDateString('fr-FR')+'</small></article>').join(''):'<p class="lead">Soyez le premier à partager votre avis après votre achat.</p>';
+  const form=$('#reviewForm'); if(form && me.data){form.rating.value=String(me.data.rating);form.comment.value=me.data.comment;}
+}
 function pagePlayer(id){
   const p = pid(id);
   if (!p) return notFound();
@@ -249,6 +269,7 @@ function render(){
   updateCartBadge();
   window.scrollTo({top:0, behavior:'auto'});
   $('#app').focus({preventScroll:true});
+  if(name==='produit' && DPC) loadProductReviews(id);
 }
 
 function updateCartBadge(){
@@ -332,6 +353,19 @@ window.addEventListener('hashchange', render);
 
 // Account actions use delegated events so they survive re-rendering.
 document.addEventListener('click',async e=>{const b=e.target.closest('#logoutBtn');if(!b)return;e.preventDefault();b.disabled=true;b.textContent='Déconnexion…';try{const {error}=await DPC.auth.signOut({scope:'local'});if(error)throw error;window.DPC_USER=null;state.profile=null;state.favorites=[];state.owned=[];authMode='login';render();toast('Vous êtes déconnecté.');}catch(err){b.disabled=false;b.textContent='Se déconnecter';toast(err.message||'Déconnexion impossible.');}});
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='reviewForm')return;
+  e.preventDefault();
+  if(!DPC || !window.DPC_USER)return toast('Connectez-vous pour publier un avis.');
+  const form=e.target,btn=form.querySelector('[type=submit]'),productId=$('#reviewsSection')?.dataset.productId;
+  const rating=Number(new FormData(form).get('rating')),comment=String(new FormData(form).get('comment')||'').trim();
+  if(!productId || rating<1 || rating>5 || comment.length<3)return toast('Vérifiez votre note et votre commentaire.');
+  btn.disabled=true;btn.textContent='Publication…';
+  const result=await DPC.from('product_reviews').upsert({product_id:productId,user_id:window.DPC_USER.id,rating,comment,updated_at:new Date().toISOString()},{onConflict:'product_id,user_id'});
+  btn.disabled=false;btn.textContent='Publier mon avis';
+  if(result.error)return toast(result.error.message.includes('row-level security')?'Seuls les acheteurs vérifiés peuvent publier un avis.':result.error.message);
+  toast('Merci pour votre avis !');await loadProductReviews(productId);
+});
 document.addEventListener('submit',async e=>{if(e.target.id!=='profileForm')return;e.preventDefault();const form=e.target,btn=form.querySelector('[type=submit]'),fd=new FormData(form),full_name=String(fd.get('full_name')||'').trim(),phone=String(fd.get('phone')||'').trim(),file=form.querySelector('#avatarFile').files[0];btn.disabled=true;btn.textContent='Enregistrement…';try{let avatar_url=state.profile?.avatar_url||null;if(file){if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>3145728)throw new Error('Photo invalide (JPG, PNG ou WebP, 3 Mo max).');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=window.DPC_USER.id+'/profile.'+ext;const up=await DPC.storage.from('dpc-avatars').upload(path,file,{upsert:true,contentType:file.type});if(up.error)throw up.error;avatar_url=DPC.storage.from('dpc-avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now();}const r=await DPC.from('profiles').upsert({id:window.DPC_USER.id,full_name,phone,avatar_url,updated_at:new Date().toISOString()},{onConflict:'id'});if(r.error)throw r.error;state.profile={full_name,phone,avatar_url};render();toast('Profil mis à jour.');}catch(err){btn.disabled=false;btn.textContent='Enregistrer mon profil';toast(err.message||'Erreur profil.');}});
 /* ---------- Installation (PWA) ---------- */
 
@@ -378,7 +412,7 @@ async function loadDpcCatalog(){
   const {data,error}=await DPC.from('products').select('id,product_type,title,artist_name,description,price_xof,cover_path,is_published,sales_count').eq('is_published',true).order('sales_count',{ascending:false});
   if(error){console.warn('Catalogue Supabase:',error.message);return;}
   if(data && data.length){
-    CATALOG=data.map(p=>({id:p.id,type:p.product_type,title:p.title,artist:p.artist_name,price:p.price_xof,tracks:1,art:p.cover_path||'cover-adoration.jpg',desc:p.description||'',remote:true}));
+    CATALOG=data.map(p=>({id:p.id,type:p.product_type,title:p.title,artist:p.artist_name,price:p.price_xof,tracks:1,art:p.cover_path||'cover-adoration.jpg',desc:p.description||'',salesCount:p.sales_count||0,remote:true}));
     render();
   }
 }
