@@ -26,7 +26,7 @@ const store = {
 let state = {
   cart: store.get('dpc_cart', []),
   owned: store.get('dpc_owned', []),
-  offline: store.get('dpc_offline', [])
+  offline: store.get('dpc_offline', []), favorites: [], profile: null
 };
 const persist = () => { store.set('dpc_cart', state.cart); store.set('dpc_owned', state.owned); store.set('dpc_offline', state.offline); };
 const isOwned = id => state.owned.some(x => String(x) === String(id));
@@ -185,47 +185,19 @@ function pageCart(){
 }
 
 let authMode = 'login';
+function authFormMarkup(){ return '<div class="auth-card"><div class="auth-tabs"><button class="auth-tab '+(authMode==='login'?'active':'')+'" data-auth-mode="login" type="button">Se connecter</button><button class="auth-tab '+(authMode==='signup'?'active':'')+'" data-auth-mode="signup" type="button">Créer un compte</button></div>'+(authMode==='login'?'<form id="loginForm" class="auth-form"><label>E-mail<input name="email" type="email" required></label><label>Mot de passe<input name="password" type="password" required></label><button class="btn btn-primary btn-block" type="submit">Se connecter</button></form>':'<form id="signupForm" class="auth-form"><label>Nom<input name="full_name" required></label><label>Téléphone<input name="phone" required></label><label>E-mail<input name="email" type="email" required></label><label>Mot de passe<input name="password" type="password" minlength="8" required></label><button class="btn btn-primary btn-block" type="submit">Créer mon compte</button></form>')+'</div>'; }
 function pageAccount(){
-  const user = window.DPC_USER;
-  if (!user) return `
-    <section class="auth-shell" aria-label="Accès à votre compte">
-      <div class="auth-intro">
-        <span class="kicker">Bienvenue</span>
-        <h1>La musique qui nourrit votre foi.</h1>
-        <p class="lead">Connectez-vous pour retrouver vos achats et votre bibliothèque musicale.</p>
-      </div>
-      <div class="auth-card">
-        <div class="auth-tabs" role="tablist" aria-label="Accès au compte">
-          <button class="auth-tab ${authMode==='login'?'active':''}" type="button" data-auth-mode="login" role="tab" aria-selected="${authMode==='login'}">Se connecter</button>
-          <button class="auth-tab ${authMode==='signup'?'active':''}" type="button" data-auth-mode="signup" role="tab" aria-selected="${authMode==='signup'}">Créer un compte</button>
-        </div>
-        ${authMode==='login' ? `
-          <form id="loginForm" class="auth-form">
-            <label>Adresse e-mail<input name="email" type="email" required placeholder="vous@exemple.com" autocomplete="email"></label>
-            <label>Mot de passe<input name="password" type="password" required placeholder="Votre mot de passe" autocomplete="current-password"></label>
-            <button class="btn btn-primary btn-block" type="submit">Se connecter</button>
-          </form>` : `
-          <form id="signupForm" class="auth-form">
-            <label>Nom complet<input name="full_name" required minlength="2" placeholder="Votre nom" autocomplete="name"></label>
-            <label>Téléphone<input name="phone" required placeholder="+223 …" autocomplete="tel"></label>
-            <label>Adresse e-mail<input name="email" type="email" required placeholder="vous@exemple.com" autocomplete="email"></label>
-            <label>Mot de passe<input name="password" type="password" required minlength="8" placeholder="8 caractères minimum" autocomplete="new-password"></label>
-            <button class="btn btn-primary btn-block" type="submit">Créer mon compte</button>
-          </form>`}
-        <div class="auth-divider"><span>ou continuer avec</span></div>
-        <div class="social-auth">
-          <button class="social-btn" type="button" data-oauth="google"><span class="google-mark" aria-hidden="true">G</span> Google</button>
-          <button class="social-btn" type="button" data-oauth="facebook"><span class="facebook-mark" aria-hidden="true">f</span> Facebook</button>
-        </div>
-        <p class="auth-note">En continuant, vous pourrez accéder à votre espace personnel sur vos appareils.</p>
-      </div>
-      <p class="auth-foot">© DELIVREPARCHRIST</p>
-    </section>`;
-  return `
-    <section class="page-top"><span class="kicker">Espace personnel</span><h1>Bonjour ${esc(user.user_metadata?.full_name || user.email || '')}</h1><p class="lead">Votre compte DELIVREPARCHRIST.</p></section>
-    <div class="list"><div class="row"><div class="info"><b>${esc(user.email || '')}</b><span>${esc(user.user_metadata?.phone || '')}</span></div></div>
-    <div class="row"><div class="info"><b>Bibliothèque synchronisée</b><span>Vos achats liés à votre compte apparaîtront ici.</span></div></div></div>
-    <button class="btn btn-ghost btn-block" id="logoutBtn">Se déconnecter</button>`;
+  const user=window.DPC_USER;
+  if(!user) return '<section class="auth-shell"><div class="auth-intro"><span class="kicker">Bienvenue</span><h1>La musique qui nourrit votre foi.</h1><p class="lead">Connectez-vous pour retrouver vos achats.</p></div>'+authFormMarkup()+'</section>';
+  const p=state.profile||{}, name=p.full_name||user.user_metadata?.full_name||user.email||'Mon compte', phone=p.phone||user.user_metadata?.phone||'', avatar=p.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||'';
+  const initials=name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+  const favs=state.favorites.map(pid).filter(Boolean);
+  const favHtml=favs.length?favs.map(x=>'<div class="row">'+thumb(x)+'<div class="info"><b>'+esc(x.title)+'</b><span>'+esc(x.artist)+'</span></div><button class="favorite-btn" data-favorite="'+x.id+'" aria-pressed="true">♥ Retirer</button></div>').join(''):'<p class="lead">Aucun favori pour le moment. Ajoutez des titres avec le cœur dans la boutique.</p>';
+  return '<section class="account-hero"><div class="account-avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="Photo de profil">':'<span>'+esc(initials||'♪')+'</span>')+'</div><div class="account-identity"><span class="kicker">Mon espace personnel</span><h1>'+esc(name)+'</h1><p>'+esc(user.email||'')+'</p><p>'+esc(phone||'Téléphone non renseigné')+'</p></div></section>'+
+  '<section class="account-panel"><h2>Mon profil</h2><form id="profileForm" class="profile-form"><label>Nom complet<input name="full_name" value="'+esc(p.full_name||user.user_metadata?.full_name||'')+'" required minlength="2" maxlength="100"></label><label>Téléphone<input name="phone" value="'+esc(phone)+'" minlength="6" maxlength="24"></label><label>Photo de profil<input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG ou WebP · 3 Mo maximum</small></label><button class="btn btn-primary" type="submit">Enregistrer mon profil</button></form></section>'+
+  '<section class="account-panel"><div class="head"><h2>Mes favoris</h2><span class="account-count">'+favs.length+'</span></div>'+favHtml+'</section>'+
+  '<section class="account-panel"><div class="head"><h2>Ma bibliothèque</h2><a class="link" href="#bibliotheque">Voir tout</a></div><a class="btn btn-ghost" href="#bibliotheque">Ouvrir ma bibliothèque</a></section>'+
+  '<button class="btn btn-ghost btn-block logout-button" id="logoutBtn" type="button">Se déconnecter</button>';
 }
 
 const ROUTES = {accueil: pageHome, boutique: pageShop, bibliotheque: pageLibrary, panier: pageCart, compte: pageAccount};
@@ -300,12 +272,13 @@ function tick(){
 
 /* ---------- Événements ---------- */
 
-document.addEventListener('click', e => {
-  const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-filter],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track]');
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-favorite],[data-filter],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track]');
   if (!t) return;
   if (t.dataset.add !== undefined) return addToCart(t.dataset.add);
   if (t.dataset.remove !== undefined){ state.cart = state.cart.filter(id => String(id) !== String(t.dataset.remove)); persist(); return render(); }
   if (t.dataset.clearCart !== undefined){ state.cart=[]; persist(); toast('Panier vidé.'); return render(); }
+  if(t.dataset.favorite!==undefined){if(!window.DPC_USER)return toast('Connectez-vous pour enregistrer vos favoris.');const id=String(t.dataset.favorite),has=state.favorites.includes(id);const r=has?await DPC.from('favorite_products').delete().eq('user_id',window.DPC_USER.id).eq('product_id',id):await DPC.from('favorite_products').insert({user_id:window.DPC_USER.id,product_id:id});if(r.error)return toast('Erreur lors de la mise à jour des favoris.');state.favorites=has?state.favorites.filter(x=>x!==id):[...state.favorites,id];return render();}
   if (t.dataset.filter !== undefined){ filter = t.dataset.filter; return render(); }
   if (t.dataset.pay !== undefined) return toast('Le paiement sécurisé sera activé après intégration du prestataire. Aucun débit effectué.');
   if (t.dataset.clear !== undefined){ query = ''; $('#q').value = ''; return render(); }
@@ -340,6 +313,9 @@ $('#q').addEventListener('input', e => {
 
 window.addEventListener('hashchange', render);
 
+// Account actions use delegated events so they survive re-rendering.
+document.addEventListener('click',async e=>{const b=e.target.closest('#logoutBtn');if(!b)return;e.preventDefault();b.disabled=true;b.textContent='Déconnexion…';try{const {error}=await DPC.auth.signOut({scope:'local'});if(error)throw error;window.DPC_USER=null;state.profile=null;state.favorites=[];state.owned=[];authMode='login';render();toast('Vous êtes déconnecté.');}catch(err){b.disabled=false;b.textContent='Se déconnecter';toast(err.message||'Déconnexion impossible.');}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='profileForm')return;e.preventDefault();const form=e.target,btn=form.querySelector('[type=submit]'),fd=new FormData(form),full_name=String(fd.get('full_name')||'').trim(),phone=String(fd.get('phone')||'').trim(),file=form.querySelector('#avatarFile').files[0];btn.disabled=true;btn.textContent='Enregistrement…';try{let avatar_url=state.profile?.avatar_url||null;if(file){if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>3145728)throw new Error('Photo invalide (JPG, PNG ou WebP, 3 Mo max).');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=window.DPC_USER.id+'/profile.'+ext;const up=await DPC.storage.from('dpc-avatars').upload(path,file,{upsert:true,contentType:file.type});if(up.error)throw up.error;avatar_url=DPC.storage.from('dpc-avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now();}const r=await DPC.from('profiles').upsert({id:window.DPC_USER.id,full_name,phone,avatar_url,updated_at:new Date().toISOString()},{onConflict:'id'});if(r.error)throw r.error;state.profile={full_name,phone,avatar_url};render();toast('Profil mis à jour.');}catch(err){btn.disabled=false;btn.textContent='Enregistrer mon profil';toast(err.message||'Erreur profil.');}});
 /* ---------- Installation (PWA) ---------- */
 
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
@@ -375,12 +351,7 @@ async function syncDpcSession(){
   if(!DPC) return;
   const {data:{session}} = await DPC.auth.getSession();
   window.DPC_USER = session?.user || null;
-  if(window.DPC_USER && currentRoute().name === 'compte') location.hash = '#accueil';
-  if(window.DPC_USER){
-    const {data} = await DPC.from('purchases').select('product_id').eq('user_id',window.DPC_USER.id);
-    if(data) state.owned = data.map(x=>x.product_id);
-  } else state.owned=[];
-  render();
+  if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid)]);state.profile=pr.data||null;state.owned=(pu.data||[]).map(x=>x.product_id);state.favorites=(fa.data||[]).map(x=>String(x.product_id));}else{state.profile=null;state.owned=[];state.favorites=[];}render();
 }
 async function loadDpcCatalog(){
   if(!DPC) return;
@@ -416,16 +387,6 @@ function bindDpcForms(){
     const f=new FormData(lf); const {data,error}=await DPC.auth.signInWithPassword({email:String(f.get('email')).trim(),password:String(f.get('password'))});
     submit.disabled=false;
     if(error) return toast(error.message); window.DPC_USER=data.user; location.hash='#accueil'; await syncDpcSession(); toast('Connexion réussie.');
-  });
-  const lo=$('#logoutBtn'); if(lo) lo.addEventListener('click',async()=>{
-    if(!DPC) return toast('Service de compte indisponible. Réessayez plus tard.');
-    lo.disabled=true; lo.textContent='Déconnexion…';
-    try{
-      const {error}=await DPC.auth.signOut({scope:'local'});
-      if(error) throw error;
-      window.DPC_USER=null; state.owned=[]; authMode='login';
-      location.hash='#compte'; render(); toast('Déconnexion effectuée.');
-    }catch(error){lo.disabled=false;lo.textContent='Se déconnecter';toast(error?.message||'Impossible de vous déconnecter. Réessayez.');}
   });
 }
 const originalRender=render;
