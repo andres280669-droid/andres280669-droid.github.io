@@ -246,3 +246,45 @@ main#app{min-width:0}
 .favorite-btn{min-height:40px;padding:0 9px;border-radius:10px;color:#ff9a78;background:#2a140d;font-weight:800}
 .logout-button{margin:18px 0 24px;border-color:#633322;color:#ff9a78}
 @media(max-width:380px){.account-hero{gap:12px}.account-avatar{width:70px;height:70px;flex-basis:70px}.account-panel{padding:14px}}
+
+/* Correctifs de mise en page : conserver les carrousels horizontaux et les ratios médias */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),1fr));
+}
+.shelf{
+  display:grid;
+  grid-auto-flow:column;
+  grid-template-columns:none;
+  grid-auto-columns:minmax(150px,42vw);
+  gap:14px;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+}
+.shelf>*{min-width:0}
+.hero{display:block;overflow:hidden;aspect-ratio:16/10}
+.hero img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.cover{
+  width:100%;
+  aspect-ratio:1/1;
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+}
+.thumb{
+  flex:0 0 56px;
+  width:56px;
+  height:56px;
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+}
+@media(min-width:800px){
+  .shelf{grid-auto-columns:minmax(200px,230px)}
+  .hero{aspect-ratio:2.6/1}
+}
+@media(max-width:380px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .product-meta{padding:10px}
+  .product-title{font-size:14px}
+}
