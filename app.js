@@ -26,7 +26,7 @@ const store = {
 let state = {
   cart: store.get('dpc_cart', []),
   owned: store.get('dpc_owned', []),
-  offline: store.get('dpc_offline', []), favorites: [], profile: null
+  offline: store.get('dpc_offline', []), favorites: store.get('dpc_favorites', []), profile: null
 };
 const persist = () => { store.set('dpc_cart', state.cart); store.set('dpc_owned', state.owned); store.set('dpc_offline', state.offline); };
 const isOwned = id => state.owned.some(x => String(x) === String(id));
@@ -278,7 +278,7 @@ document.addEventListener('click', async e => {
   if (t.dataset.add !== undefined) return addToCart(t.dataset.add);
   if (t.dataset.remove !== undefined){ state.cart = state.cart.filter(id => String(id) !== String(t.dataset.remove)); persist(); return render(); }
   if (t.dataset.clearCart !== undefined){ state.cart=[]; persist(); toast('Panier vidé.'); return render(); }
-  if(t.dataset.favorite!==undefined){if(!window.DPC_USER)return toast('Connectez-vous pour enregistrer vos favoris.');const id=String(t.dataset.favorite),has=state.favorites.includes(id);const r=has?await DPC.from('favorite_products').delete().eq('user_id',window.DPC_USER.id).eq('product_id',id):await DPC.from('favorite_products').insert({user_id:window.DPC_USER.id,product_id:id});if(r.error)return toast('Erreur lors de la mise à jour des favoris.');state.favorites=has?state.favorites.filter(x=>x!==id):[...state.favorites,id];return render();}
+  if(t.dataset.favorite!==undefined){if(!window.DPC_USER)return toast('Connectez-vous pour enregistrer vos favoris.');const id=String(t.dataset.favorite),has=state.favorites.includes(id),uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);if(uuid){const r=has?await DPC.from('favorite_products').delete().eq('user_id',window.DPC_USER.id).eq('product_id',id):await DPC.from('favorite_products').insert({user_id:window.DPC_USER.id,product_id:id});if(r.error)return toast('Erreur lors de la mise à jour des favoris.');}state.favorites=has?state.favorites.filter(x=>x!==id):[...state.favorites,id];store.set('dpc_favorites',state.favorites);return render();}
   if (t.dataset.filter !== undefined){ filter = t.dataset.filter; return render(); }
   if (t.dataset.pay !== undefined) return toast('Le paiement sécurisé sera activé après intégration du prestataire. Aucun débit effectué.');
   if (t.dataset.clear !== undefined){ query = ''; $('#q').value = ''; return render(); }
@@ -315,7 +315,7 @@ window.addEventListener('hashchange', render);
 
 // Account actions use delegated events so they survive re-rendering.
 document.addEventListener('click',async e=>{const b=e.target.closest('#logoutBtn');if(!b)return;e.preventDefault();b.disabled=true;b.textContent='Déconnexion…';try{const {error}=await DPC.auth.signOut({scope:'local'});if(error)throw error;window.DPC_USER=null;state.profile=null;state.favorites=[];state.owned=[];authMode='login';render();toast('Vous êtes déconnecté.');}catch(err){b.disabled=false;b.textContent='Se déconnecter';toast(err.message||'Déconnexion impossible.');}});
-document.addEventListener('submit',async e=>{if(e.target.id!=='profileForm')return;e.preventDefault();const form=e.target,btn=form.querySelector('[type=submit]'),fd=new FormData(form),full_name=String(fd.get('full_name')||'').trim(),phone=String(fd.get('phone')||'').trim(),file=form.querySelector('#avatarFile').files[0];btn.disabled=true;btn.textContent='Enregistrement…';try{let avatar_url=state.profile?.avatar_url||null;if(file){if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>3145728)throw new Error('Photo invalide (JPG, PNG ou WebP, 3 Mo max).');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=window.DPC_USER.id+'/profile.'+ext;const up=await DPC.storage.from('dpc-avatars').upload(path,file,{upsert:true,contentType:file.type});if(up.error)throw up.error;avatar_url=DPC.storage.from('dpc-avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now();}const r=await DPC.from('profiles').update({full_name,phone,avatar_url,updated_at:new Date().toISOString()}).eq('id',window.DPC_USER.id);if(r.error)throw r.error;state.profile={full_name,phone,avatar_url};render();toast('Profil mis à jour.');}catch(err){btn.disabled=false;btn.textContent='Enregistrer mon profil';toast(err.message||'Erreur profil.');}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='profileForm')return;e.preventDefault();const form=e.target,btn=form.querySelector('[type=submit]'),fd=new FormData(form),full_name=String(fd.get('full_name')||'').trim(),phone=String(fd.get('phone')||'').trim(),file=form.querySelector('#avatarFile').files[0];btn.disabled=true;btn.textContent='Enregistrement…';try{let avatar_url=state.profile?.avatar_url||null;if(file){if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>3145728)throw new Error('Photo invalide (JPG, PNG ou WebP, 3 Mo max).');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=window.DPC_USER.id+'/profile.'+ext;const up=await DPC.storage.from('dpc-avatars').upload(path,file,{upsert:true,contentType:file.type});if(up.error)throw up.error;avatar_url=DPC.storage.from('dpc-avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now();}const r=await DPC.from('profiles').upsert({id:window.DPC_USER.id,full_name,phone,avatar_url,updated_at:new Date().toISOString()},{onConflict:'id'});if(r.error)throw r.error;state.profile={full_name,phone,avatar_url};render();toast('Profil mis à jour.');}catch(err){btn.disabled=false;btn.textContent='Enregistrer mon profil';toast(err.message||'Erreur profil.');}});
 /* ---------- Installation (PWA) ---------- */
 
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
@@ -351,7 +351,7 @@ async function syncDpcSession(){
   if(!DPC) return;
   const {data:{session}} = await DPC.auth.getSession();
   window.DPC_USER = session?.user || null;
-  if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid)]);state.profile=pr.data||null;state.owned=(pu.data||[]).map(x=>x.product_id);state.favorites=(fa.data||[]).map(x=>String(x.product_id));}else{state.profile=null;state.owned=[];state.favorites=[];}render();
+  if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid)]);state.profile=pr.data||null;state.owned=(pu.data||[]).map(x=>x.product_id);state.favorites=[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];}else{state.profile=null;state.owned=[];state.favorites=[];}render();
 }
 async function loadDpcCatalog(){
   if(!DPC) return;
