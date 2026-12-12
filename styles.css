@@ -334,3 +334,19 @@ img,video{display:block;max-width:100%}
 .rating-picker span{font-size:30px;color:#666}
 .rating-picker input:checked+span,.rating-picker label:has(input:checked) span{color:#ffb12b}
 .rating-picker label:focus-within span{outline:2px solid var(--orange);outline-offset:3px}
+
+
+/* Lecteur audio sécurisé DELIVREPARCHRIST */
+.player-panel{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:22px;align-items:start;margin:18px 0 22px;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:18px;min-width:0}
+.player-art{width:100%;min-width:0}.player-art .cover{border-radius:14px}
+.player-main{min-width:0}.player-track-title{font-size:18px;font-weight:800;margin:2px 0 14px;overflow-wrap:anywhere}
+.player-main audio{display:block;width:100%;max-width:100%;margin:8px 0 14px;accent-color:var(--orange)}
+.player-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 18px}
+.player-track-list{display:grid;gap:8px;margin-top:14px}
+.player-track{display:flex;align-items:center;gap:12px;width:100%;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:#101010;color:var(--white);text-align:left;cursor:pointer}
+.player-track span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.player-track.active{border-color:var(--orange);background:var(--orange-soft)}
+.player-track-number{color:#ff9a55;font-variant-numeric:tabular-nums;font-weight:800}
+.player-loading{display:grid;place-items:center;min-height:180px;color:var(--muted);text-align:center}
+.player-loading .ico{font-size:36px;color:var(--orange)}
+@media(max-width:650px){.player-panel{grid-template-columns:minmax(0,1fr);gap:16px;padding:14px}.player-art{max-width:220px;margin-inline:auto}.player-track-title{text-align:center}.player-actions .btn{width:100%;justify-content:center}}
