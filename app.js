@@ -74,12 +74,22 @@ function pageHome(){
   const albums = CATALOG.filter(p => p.type === 'album');
   const singles = CATALOG.filter(p => p.type === 'single');
   return `
-    <section class="page-top" aria-label="Accueil">
-      <span class="kicker">L’évangélisation par la musique</span>
-      <h1>Adorez Dieu, en musique.</h1>
-      <p class="lead">Écoutez, achetez et emportez la Parole de Dieu.</p>
+    <section class="home-carousel" aria-label="À la une">
+      <a class="hero-slide active" href="#boutique" aria-label="Découvrir la boutique">
+        <img src="./assets/hero-worship.jpg" alt="Scène de louange devant une croix au coucher du soleil" width="1280" height="768" fetchpriority="high">
+      </a>
+      <a class="hero-slide" href="#boutique" aria-label="Écouter les chants de louange">
+        <img src="./assets/cover-louange.jpg" alt="Musique de louange chrétienne" width="1280" height="768" loading="lazy">
+      </a>
+      <a class="hero-slide" href="#boutique" aria-label="Découvrir les albums chrétiens">
+        <img src="./assets/cover-fidele.jpg" alt="Album de musique chrétienne" width="1280" height="768" loading="lazy">
+      </a>
+      <div class="carousel-dots" role="group" aria-label="Choisir une image">
+        <button class="carousel-dot active" type="button" data-slide="0" aria-label="Image 1" aria-pressed="true"></button>
+        <button class="carousel-dot" type="button" data-slide="1" aria-label="Image 2" aria-pressed="false"></button>
+        <button class="carousel-dot" type="button" data-slide="2" aria-label="Image 3" aria-pressed="false"></button>
+      </div>
     </section>
-    <a class="hero" href="#boutique" aria-label="Découvrir la boutique"><img src="./assets/hero-worship.jpg" alt="Scène de louange devant une croix au coucher du soleil" width="1280" height="768"></a>
     <section class="section">
       <div class="head"><h2>Albums</h2><a class="link" href="#boutique">Voir tout</a></div>
       <div class="shelf">${albums.map(card).join('')}</div>
@@ -365,6 +375,27 @@ async function loadDpcCatalog(){
     render();
   }
 }
+function setupHomeCarousel(){
+  const root=$('.home-carousel');
+  if(!root || root.dataset.ready) return;
+  root.dataset.ready='1';
+  const slides=[...root.querySelectorAll('.hero-slide')];
+  const dots=[...root.querySelectorAll('.carousel-dot')];
+  if(slides.length<2) return;
+  let active=0, timer=null;
+  const show=(index)=>{
+    active=(index+slides.length)%slides.length;
+    slides.forEach((slide,i)=>slide.classList.toggle('active',i===active));
+    dots.forEach((dot,i)=>{dot.classList.toggle('active',i===active);dot.setAttribute('aria-pressed',String(i===active));});
+  };
+  const start=()=>{clearInterval(timer);timer=setInterval(()=>show(active+1),5000);};
+  dots.forEach((dot)=>dot.addEventListener('click',()=>{show(Number(dot.dataset.slide));start();}));
+  root.addEventListener('mouseenter',()=>clearInterval(timer));
+  root.addEventListener('mouseleave',start);
+  root.addEventListener('focusin',()=>clearInterval(timer));
+  root.addEventListener('focusout',start);
+  start();
+}
 function bindDpcForms(){
   document.querySelectorAll('[data-auth-mode]').forEach(btn=>btn.addEventListener('click',()=>{authMode=btn.dataset.authMode;render();}));
   document.querySelectorAll('[data-oauth]').forEach(btn=>btn.addEventListener('click',async()=>{
@@ -393,7 +424,7 @@ function bindDpcForms(){
   });
 }
 const originalRender=render;
-render=function(){originalRender();bindDpcForms();};
+render=function(){originalRender();bindDpcForms();setupHomeCarousel();};
 if(DPC){DPC.auth.onAuthStateChange(()=>{setTimeout(syncDpcSession,0)});}
 
 /* ---------- Démarrage ---------- */
