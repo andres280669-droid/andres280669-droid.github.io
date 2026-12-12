@@ -213,7 +213,7 @@ function stopPlayer(){ clearInterval(timer); timer = null; playing = false; }
 function render(){
   document.body.classList.toggle('auth-view', !window.DPC_USER);
   let {name, id} = currentRoute();
-  if (!window.DPC_USER && name !== 'compte') { location.hash = '#compte'; name = 'compte'; id = undefined; }
+  if (!window.DPC_USER && name !== 'compte') { if (dpcAuthReady) location.hash = '#compte'; name = 'compte'; id = undefined; }
   document.querySelector('.mobile-nav').hidden = !window.DPC_USER;
   stopPlayer();
   let html;
@@ -347,10 +347,13 @@ function setupInstall(){
 const DPC = window.supabase && window.DPC_SUPABASE_URL && window.DPC_SUPABASE_KEY
   ? window.supabase.createClient(window.DPC_SUPABASE_URL, window.DPC_SUPABASE_KEY) : null;
 window.DPC_USER = null;
+let dpcAuthReady = !DPC;
 async function syncDpcSession(){
-  if(!DPC) return;
+  if(!DPC){dpcAuthReady=true;return;}
   const {data:{session}} = await DPC.auth.getSession();
   window.DPC_USER = session?.user || null;
+  dpcAuthReady = true;
+  if(!window.DPC_USER && currentRoute().name !== 'compte') location.hash = '#compte';
   if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid)]);state.profile=pr.data||null;state.owned=(pu.data||[]).map(x=>x.product_id);state.favorites=[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];}else{state.profile=null;state.owned=[];state.favorites=[];}render();
 }
 async function loadDpcCatalog(){
