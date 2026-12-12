@@ -59,7 +59,7 @@ function card(p){
     <div class="product-meta">
       <a class="product-title" href="#produit/${p.id}">${esc(p.title)}</a>
       <div class="product-artist">${esc(p.artist)}</div>
-      <div class="product-foot"><span class="price">${money(p.price)}</span>${actionFor(p)}</div>
+      <div class="product-foot"><span class="price">${money(p.price)}</span><button class="favorite-btn" type="button" data-favorite="${p.id}" aria-label="Favori" aria-pressed="${state.favorites.includes(String(p.id))}">${state.favorites.includes(String(p.id)) ? "♥" : "♡"}</button>${actionFor(p)}</div>
     </div>
   </article>`;
 }
