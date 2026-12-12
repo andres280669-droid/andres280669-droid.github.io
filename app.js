@@ -296,7 +296,8 @@ function render(){
   updateCartBadge();
   window.scrollTo({top:0, behavior:'auto'});
   $('#app').focus({preventScroll:true});
-  if(name==='produit' && DPC) loadProductReviews(id);\n  if(name==='lecteur' && DPC && window.DPC_USER) loadPlayerTracks(id);
+  if(name==='produit' && DPC) loadProductReviews(id);
+  if(name==='lecteur' && DPC && window.DPC_USER) loadPlayerTracks(id);
 }
 
 function updateCartBadge(){
@@ -355,7 +356,8 @@ document.addEventListener('click', async e => {
     persist(); toast(state.offline.includes(id) ? 'Disponible hors ligne.' : 'Retiré du hors ligne.');
     return render();
   }
-  if (t.dataset.playerTrack !== undefined){const host=$('#playerContent'),tracks=host?host._tracks:null,index=Number(t.dataset.playerTrack),track=tracks?.[index],audio=$('#dpcAudio');if(!track||!audio)return;audio.pause();audio.src=track.playUrl;audio.load();$('#playerTrackTitle').textContent=track.title||('Piste '+(index+1));$('#playerDownload').href=track.downloadUrl;document.querySelectorAll('[data-player-track]').forEach((b,i)=>b.classList.toggle('active',i===index));audio.play().catch(()=>toast('Touchez Lecture pour démarrer le titre.'));return;}\n   if (t.dataset.toggle !== undefined) return togglePlay();
+  if (t.dataset.playerTrack !== undefined){const host=$('#playerContent'),tracks=host?host._tracks:null,index=Number(t.dataset.playerTrack),track=tracks?.[index],audio=$('#dpcAudio');if(!track||!audio)return;audio.pause();audio.src=track.playUrl;audio.load();$('#playerTrackTitle').textContent=track.title||('Piste '+(index+1));$('#playerDownload').href=track.downloadUrl;document.querySelectorAll('[data-player-track]').forEach((b,i)=>b.classList.toggle('active',i===index));audio.play().catch(()=>toast('Touchez Lecture pour démarrer le titre.'));return;}
+   if (t.dataset.toggle !== undefined) return togglePlay();
   if (t.dataset.prev !== undefined || t.dataset.next !== undefined){
     const p = pid(currentRoute().id); const n = p ? p.tracks : 1;
     trackIdx = (trackIdx + (t.dataset.next !== undefined ? 1 : n - 1)) % n;
