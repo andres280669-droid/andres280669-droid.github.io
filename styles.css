@@ -269,3 +269,38 @@ img,video{display:block;max-width:100%}
 .carousel-dot.active{width:24px;border-radius:8px;background:var(--orange);border-color:var(--orange)}
 @media(min-width:800px){.home-carousel{aspect-ratio:2.6/1;max-height:440px}}
 @media(prefers-reduced-motion:reduce){.hero-slide{transition:none}}
+
+
+/* Bannières publicitaires partenaires — dimensions identiques sur tous les écrans */
+.home-carousel{
+  position:relative;width:100%;aspect-ratio:16/5;max-height:280px;min-height:150px;
+  margin:16px 0 8px;overflow:hidden;border-radius:16px;background:#17100d;isolation:isolate;
+}
+.hero-slide{position:absolute;inset:0;display:block;opacity:0;visibility:hidden;transition:opacity .55s ease,visibility .55s ease;overflow:hidden}
+.hero-slide.active{opacity:1;visibility:visible;z-index:1}
+.hero-slide img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center}
+.hero-slide::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.38) 52%,rgba(0,0,0,.08) 100%);pointer-events:none}
+.ad-overlay{position:absolute;z-index:2;left:clamp(16px,4vw,48px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;gap:7px;color:#fff;max-width:75%;pointer-events:none}
+.ad-kicker{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;background:var(--orange);color:#fff;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.ad-overlay strong{font-size:clamp(19px,3.2vw,34px);line-height:1.08;font-weight:850;letter-spacing:-.035em;text-shadow:0 2px 12px #0008}
+.ad-overlay small{font-size:clamp(11px,1.5vw,15px);line-height:1.35;color:#f2f2f2;text-shadow:0 1px 8px #000}
+.carousel-dots{position:absolute;z-index:4;left:0;right:0;bottom:10px;display:flex;justify-content:center;align-items:center;gap:8px}
+.carousel-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.9);padding:0}
+.carousel-dot.active{width:23px;border-radius:8px;background:var(--orange);border-color:var(--orange)}
+@media(max-width:560px){
+  .home-carousel{aspect-ratio:16/7;min-height:132px;max-height:190px;border-radius:13px}
+  .ad-overlay{left:16px;max-width:82%;gap:5px}
+  .ad-kicker{font-size:9px;padding:4px 8px}
+  .ad-overlay strong{font-size:clamp(18px,5.2vw,25px)}
+  .ad-overlay small{font-size:11px;max-width:250px}
+}
+@media(min-width:800px){.home-carousel{aspect-ratio:16/5;max-height:280px}}
+@media(prefers-reduced-motion:reduce){.hero-slide{transition:none}}
+
+/* Boutons OAuth aux couleurs officielles, avec texte toujours lisible */
+.social-btn{background:#fff!important;color:#202124!important;border:1px solid #dadce0!important;min-height:50px}
+.social-btn.google-btn{background:#fff!important;color:#202124!important}
+.social-btn.facebook-btn{background:#1877f2!important;color:#fff!important;border-color:#1877f2!important}
+.google-mark{display:grid;place-items:center;width:22px;height:22px;flex:0 0 22px;background:#fff;color:#4285f4;font-size:20px;font-weight:900;font-family:Arial,sans-serif}
+.facebook-mark{display:grid;place-items:center;width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:#fff;color:#1877f2;font-family:Arial,sans-serif;font-size:20px;font-weight:900;line-height:1}
+.social-btn:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
