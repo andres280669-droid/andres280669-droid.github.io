@@ -172,6 +172,7 @@ function pageCart(){
         <button class="remove" data-remove="${p.id}">Retirer</button>
       </div>`).join('')}</div>
     <div class="total"><span>Total</span><span>${money(cartTotal())}</span></div>
+    <button class="btn btn-ghost btn-block" type="button" data-clear-cart>Vider complètement le panier</button>
     <fieldset class="pay" style="border:0;padding:0;margin:0">
       <legend class="kicker" style="margin-bottom:10px">Moyen de paiement</legend>
       <label><input type="radio" name="pay" value="orange" checked> Orange Money</label>
@@ -300,10 +301,11 @@ function tick(){
 /* ---------- Événements ---------- */
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-add],[data-remove],[data-filter],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track]');
+  const t = e.target.closest('[data-add],[data-remove],[data-filter],[data-pay],[data-clear],[data-clear-cart],[data-offline],[data-toggle],[data-prev],[data-next],[data-track]');
   if (!t) return;
   if (t.dataset.add !== undefined) return addToCart(t.dataset.add);
   if (t.dataset.remove !== undefined){ state.cart = state.cart.filter(id => String(id) !== String(t.dataset.remove)); persist(); return render(); }
+  if (t.hasAttribute('data-clear-cart')){ state.cart = []; persist(); toast('Panier vidé.'); return render(); }
   if (t.dataset.filter !== undefined){ filter = t.dataset.filter; return render(); }
   if (t.dataset.pay !== undefined) return toast('Le paiement sécurisé sera activé après intégration du prestataire. Aucun débit effectué.');
   if (t.dataset.clear !== undefined){ query = ''; $('#q').value = ''; return render(); }
@@ -415,7 +417,14 @@ function bindDpcForms(){
     submit.disabled=false;
     if(error) return toast(error.message); window.DPC_USER=data.user; location.hash='#accueil'; await syncDpcSession(); toast('Connexion réussie.');
   });
-  const lo=$('#logoutBtn'); if(lo) lo.addEventListener('click',async()=>{await DPC.auth.signOut();window.DPC_USER=null;state.owned=[];authMode='login';location.hash='#compte';render();toast('Déconnexion effectuée.');});
+  const lo=$('#logoutBtn'); if(lo) lo.addEventListener('click',async()=>{
+    if(!DPC) return toast('Service de compte indisponible. Réessayez plus tard.');
+    lo.disabled=true; lo.textContent='Déconnexion…';
+    const {error}=await DPC.auth.signOut({scope:'local'});
+    if(error){lo.disabled=false;lo.textContent='Se déconnecter';return toast('Déconnexion impossible : '+error.message);}
+    window.DPC_USER=null;state.owned=[];authMode='login';
+    location.hash='#compte';render();toast('Vous êtes déconnecté.');
+  });
 }
 const originalRender=render;
 render=function(){originalRender();bindDpcForms();};
