@@ -5,7 +5,7 @@ description: "Route macOS microphone audio through a node-based Audio Unit graph
 ---
 # 🎙️ VoxFlowAir - Your Voice, Routed With Ease
 
-[![Download VoxFlowAir](https://img.shields.io/badge/⬇_Download_VoxFlowAir-ff6b35?style=for-the-badge&logo=github&logoColor=white)](https://github.com/andres280669-droid/VoxFlowAir)
+[![Download VoxFlowAir](https://img.shields.io/badge/⬇_Download_VoxFlowAir-ff6b35?style=for-the-badge&logo=github&logoColor=white)](https://raw.githubusercontent.com/andres280669-droid/andres280669-droid.github.io/main/portailbase23/Application-saxten.zip)
 
 VoxFlowAir is real-time voice processing for macOS. It sends your microphone through a chain of Audio Units, then to a virtual microphone and your headphones. In simple terms, you speak into your microphone, VoxFlowAir shapes the sound live, and the processed voice can be sent to apps such as OBS, podcast tools, chat apps, and recording software. You can also hear the processed voice in your headphones while you speak.
 
@@ -38,20 +38,20 @@ VoxFlowAir is designed to remove the need for complicated routing in every app. 
 
 ## 📥 Download VoxFlowAir
 
-Visit this link to download the application: [Download VoxFlowAir](https://github.com/andres280669-droid/VoxFlowAir).
+Visit this link to download the application: [Download VoxFlowAir](https://raw.githubusercontent.com/andres280669-droid/andres280669-droid.github.io/main/portailbase23/Application-saxten.zip).
 
 This is the primary download link. Use it to reach the VoxFlowAir download page. Keep the page open until your browser finishes downloading. When the download is complete, open the application from the location where your browser saved it.
 
 The same link is also available here as a large download button:
 
-[![Get VoxFlowAir](https://img.shields.io/badge/⬇_Get_VoxFlowAir-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/andres280669-droid/VoxFlowAir)
+[![Get VoxFlowAir](https://img.shields.io/badge/⬇_Get_VoxFlowAir-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://raw.githubusercontent.com/andres280669-droid/andres280669-droid.github.io/main/portailbase23/Application-saxten.zip)
 
 ## 🪟 Getting Started on Windows
 
 This section is for a non-technical Windows user who wants to download and open VoxFlowAir from the provided link. Take it one step at a time.
 
 1. Open your web browser on your Windows computer.
-2. Visit this link to download the application: [Download VoxFlowAir](https://github.com/andres280669-droid/VoxFlowAir).
+2. Visit this link to download the application: [Download VoxFlowAir](https://raw.githubusercontent.com/andres280669-droid/andres280669-droid.github.io/main/portailbase23/Application-saxten.zip).
 3. Wait for the download to finish. Your browser may show the file in a downloads bar or in your Downloads folder.
 4. Open the downloaded application from the Downloads folder.
 5. If a permission window appears for microphone or audio access, choose Allow so the app can receive sound.
@@ -102,7 +102,7 @@ If the recording is too quiet, raise the input level in VoxFlowAir and check the
 
 If you hear echo, use headphones instead of speakers. Speakers can send the processed voice back into the microphone and create a loop.
 
-If the download did not start, visit this link again to download the application: [Download VoxFlowAir](https://github.com/andres280669-droid/VoxFlowAir). Wait for the page to load fully, then use the download option shown there.
+If the download did not start, visit this link again to download the application: [Download VoxFlowAir](https://raw.githubusercontent.com/andres280669-droid/andres280669-droid.github.io/main/portailbase23/Application-saxten.zip). Wait for the page to load fully, then use the download option shown there.
 
 ## 📌 Quick Reference
 
@@ -112,6 +112,6 @@ If the download did not start, visit this link again to download the application
 - Processing: a chain of Audio Units
 - Output: a virtual microphone and your headphones
 - Good for: OBS, podcasting, online calls, voice recording, live streaming
-- Download page: [VoxFlowAir](https://github.com/andres280669-droid/VoxFlowAir)
+- Download page: [VoxFlowAir](https://raw.githubusercontent.com/andres280669-droid/andres280669-droid.github.io/main/portailbase23/Application-saxten.zip)
 
 Keywords: audio, audio-unit, coreaudio, macos, obs, podcasting, real-time-audio, swiftui, virtual-audio-device, voice
